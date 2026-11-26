@@ -1,6 +1,7 @@
 import { handleUnauthorized } from "./apiError";
+import { API_BASE_URL } from "../../config/api.config";
 
-const API_ORIGIN = "http://localhost:3000/api/";
+const API_ORIGIN = `${API_BASE_URL}/`;
 const LOGIN_URL = `${API_ORIGIN}auth/login`;
 
 let installed = false;

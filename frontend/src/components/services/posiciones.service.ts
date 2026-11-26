@@ -1,6 +1,7 @@
 import { authHeaders } from "./auth.service";
+import { getApiUrl } from "../../config/api.config";
 
-const API = "http://localhost:3000/api/posiciones";
+const API = getApiUrl("posiciones");
 
 export type Posicion = {
   id_posicion: number;

@@ -1,6 +1,7 @@
 import { authHeaders } from "./auth.service";
+import { getApiUrl } from "../../config/api.config";
 
-const API = "http://localhost:3000/api/categorias";
+const API = getApiUrl("categorias");
 
 export type Categoria = {
   id_categoria: number;

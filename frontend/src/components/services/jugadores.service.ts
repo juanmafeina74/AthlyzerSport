@@ -1,5 +1,7 @@
-const API = "http://localhost:3000/api/jugadores";
+import { getApiUrl } from "../../config/api.config";
 import { authHeaders } from "./auth.service";
+
+const API = getApiUrl("jugadores");
 
 export default {
   getAll: async () => (await fetch(API, { headers: authHeaders() })).json(),

@@ -1,5 +1,7 @@
-const API = "http://localhost:3000/api/temporadas";
+import { getApiUrl } from "../../config/api.config";
 import { authHeaders } from "./auth.service";
+
+const API = getApiUrl("temporadas");
 
 export default {
   getAll: async () => {

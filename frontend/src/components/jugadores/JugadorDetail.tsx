@@ -61,7 +61,9 @@ type PlayerDetail = {
   lesion: Injury[];
 };
 
-const API_ORIGIN = "http://localhost:3000";
+import { API_BASE_URL } from '../../config/api.config';
+
+const API_ORIGIN = API_BASE_URL.replace('/api', '');
 
 function formatDate(value: string | null) {
   if (!value) return "Actualidad";

@@ -1,4 +1,6 @@
-const API = "http://localhost:3000/api/auth";
+import { getApiUrl } from '../../config/api.config';
+
+const API = getApiUrl('auth');
 
 export type AuthUser = {
   id_usuario: number;

@@ -1,6 +1,8 @@
-const API = "http://localhost:3000/api/equipos";
+import { getApiUrl } from "../../config/api.config";
 import { authHeaders } from "./auth.service";
 import { toApiError } from "./apiError";
+
+const API = getApiUrl("equipos");
 
 export type ProtocoloAntropometrico = "BASICA" | "ISAK";
 

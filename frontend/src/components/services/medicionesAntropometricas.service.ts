@@ -1,8 +1,9 @@
 import { authHeaders } from "./auth.service";
 import { toApiError } from "./apiError";
 import type { ProtocoloAntropometrico } from "./equipos.service";
+import { getApiUrl } from "../../config/api.config";
 
-const API = "http://localhost:3000/api/mediciones-antropometricas";
+const API = getApiUrl("mediciones-antropometricas");
 
 export type IsakMeasurements = {
   talla_sentado_cm?: number;

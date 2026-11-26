@@ -1,5 +1,7 @@
-const API = "http://localhost:3000/api/equipos";
+import { getApiUrl } from "../../config/api.config";
 import { authHeaders } from "./auth.service";
+
+const API = getApiUrl("equipos");
 
 export type Jugador = {
   id_jugador: number;
