@@ -41,6 +41,7 @@ Los `GET` de otros módulos pueden admitir cualquier usuario autenticado; se deb
 - Antropometría: alta de mediciones e historial por jugador. El servidor calcula y persiste resultados derivados.
 - Fotografía de jugador almacenada como archivo; la base de datos conserva una referencia, no el binario.
 - Interfaz React con rutas privadas y componentes UI compartidos.
+- Rendimiento: importacion CSV revisable de cuestionarios Wellness y Esfuerzo, con historial por jugador/equipo/dia, deduplicacion y contexto de pertenencia historica. Acceso exclusivamente `admin`, incluidos los sintomas; no calcula puntuaciones ni carga de entrenamiento.
 
 El inventario detallado de endpoints y pantallas debe contrastarse con el código y con [el análisis del proyecto](../ANALISIS-PROYECTO.md), cuya fecha de referencia puede ser anterior a este documento.
 

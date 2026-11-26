@@ -14,6 +14,7 @@ import { MedicionesAntropometricasModule } from './mediciones-antropometricas/me
 import { PosicionesModule } from './posiciones/posiciones.module.js';
 import { TemporadasModule } from './temporadas/temporadas.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { RendimientoModule } from './rendimiento/rendimiento.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     PosicionesModule,
     TemporadasModule,
     UsuariosModule,
+    RendimientoModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

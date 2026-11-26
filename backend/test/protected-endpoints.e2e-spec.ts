@@ -36,6 +36,58 @@ async function createApp(prismaMock: Record<string, unknown>) {
   return app;
 }
 
+describe('Rendimiento: importacion administrativa (e2e)', () => {
+  const prisma = {
+    jugador: { findMany: vi.fn().mockResolvedValue([{ id_jugador: 1, nombre: 'Ana', apellidos: 'Garcia' }]) },
+    equipo: { findMany: vi.fn().mockResolvedValue([{ id_equipo: 2, nombre: 'Equipo A', temporada: { nombre: '2026' } }]) },
+    jugador_equipo: { findMany: vi.fn().mockResolvedValue([{ id_jugador: 1, id_equipo: 2, fecha_inicio: new Date('2026-09-01'), fecha_fin: null }]) },
+    wellness_registro: { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0), createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    esfuerzo_registro: { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0), createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    $transaction: vi.fn(),
+  };
+  const data = { tipo: 'ESFUERZO', zona_horaria: 'Europe/Madrid', csv: 'Marca de temps,NOMBRE Y APELLIDO,EQUIPO,INDICA LA PERCEPCIÓN DE ESFUERZO DEL ENTRENAMIENTO FÍSICO,INDICA LA PERCEPCIÓN DE ESFUERZO DEL ENTRENAMIENTO TÉCNICO - TÁCTICO\n20/10/2026 13:28:33,Ana Garcia,Equipo A,2,3' };
+  const filas = [{ numero_fila: 2, id_jugador: 1, id_equipo: 2, fecha_registro: '2026-10-20' }];
+  let app: Awaited<ReturnType<typeof createApp>>;
+  beforeAll(async () => {
+    prisma.$transaction.mockImplementation(callback => callback(prisma));
+    app = await createApp(prisma);
+  });
+  afterAll(async () => { await app.close(); });
+
+  it('requiere autenticacion en consulta, catalogo y ambos pasos de importacion', async () => {
+    await request(app.getHttpServer()).get('/api/rendimiento?tipo=WELLNESS').expect(401);
+    await request(app.getHttpServer()).get('/api/rendimiento/catalogo').expect(401);
+    await request(app.getHttpServer()).post('/api/rendimiento/previsualizar').send(data).expect(401);
+    await request(app.getHttpServer()).post('/api/rendimiento/importar').send({ ...data, filas }).expect(401);
+  });
+
+  it.each(['usuario', 'jugador'] as const)('impide consultar e importar al rol %s', async role => {
+    const authorization = `Bearer ${tokenFor(role)}`;
+    await request(app.getHttpServer()).get('/api/rendimiento?tipo=WELLNESS').set('Authorization', authorization).expect(403);
+    await request(app.getHttpServer()).get('/api/rendimiento/catalogo').set('Authorization', authorization).expect(403);
+    await request(app.getHttpServer()).post('/api/rendimiento/previsualizar').set('Authorization', authorization).send(data).expect(403);
+    await request(app.getHttpServer()).post('/api/rendimiento/importar').set('Authorization', authorization).send({ ...data, filas }).expect(403);
+  });
+
+  it('permite previsualizar, confirmar y consultar a un administrador', async () => {
+    const authorization = `Bearer ${tokenFor('admin')}`;
+    const preview = await request(app.getHttpServer()).post('/api/rendimiento/previsualizar').set('Authorization', authorization).send(data).expect(201);
+    expect(preview.body.filas[0]).toMatchObject({ id_jugador: 1, id_equipo: 2, errores: [] });
+    const result = await request(app.getHttpServer()).post('/api/rendimiento/importar').set('Authorization', authorization).send({ ...data, filas }).expect(201);
+    expect(result.body).toEqual({ importados: 1, duplicados: 0 });
+    expect(prisma.esfuerzo_registro.createMany.mock.calls[0][0].data[0].registrado_por).toBe(1);
+    await request(app.getHttpServer()).get('/api/rendimiento?tipo=ESFUERZO&id_equipo=2&pagina=0').set('Authorization', authorization).expect(200);
+  });
+
+  it('rechaza manipulacion de identidad y selecciones anidadas invalidas', async () => {
+    const authorization = `Bearer ${tokenFor('admin')}`;
+    await request(app.getHttpServer()).post('/api/rendimiento/importar').set('Authorization', authorization).send({ ...data, filas, registrado_por: 9 }).expect(400);
+    await request(app.getHttpServer()).post('/api/rendimiento/importar').set('Authorization', authorization).send({ ...data, filas: [{ ...filas[0], id_jugador: -1 }] }).expect(400);
+    await request(app.getHttpServer()).post('/api/rendimiento/importar').set('Authorization', authorization).send({ ...data, filas: [] }).expect(400);
+    await request(app.getHttpServer()).get('/api/rendimiento?tipo=ESFUERZO&fecha=2026-02-31').set('Authorization', authorization).expect(400);
+  });
+});
+
 describe('Endpoints protegidos: equipos y usuarios (e2e)', () => {
   const prismaMock = {
     equipo: {

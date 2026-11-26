@@ -28,6 +28,7 @@ import UsuarioEdit from "./components/usuarios/UsuarioEdit";
 import UsuarioList from "./components/usuarios/UsuarioList";
 import DashboardPage from "./DashboardPage";
 import AdminPage from "./AdminPage";
+import RendimientoPage from "./components/rendimiento/RendimientoPage";
 
 function isAuthenticated() {
   const rawUser = localStorage.getItem("athlyzer_user");
@@ -94,6 +95,9 @@ export default function Router() {
         <Route path="/" element={<RouteFallback />} />
         <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
         <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
+        <Route path="/rendimiento" element={<RequireAdmin><Navigate to="/rendimiento/wellness" replace /></RequireAdmin>} />
+        <Route path="/rendimiento/wellness" element={<RequireAdmin><RendimientoPage key="wellness" tipo="WELLNESS" /></RequireAdmin>} />
+        <Route path="/rendimiento/esfuerzo" element={<RequireAdmin><RendimientoPage key="esfuerzo" tipo="ESFUERZO" /></RequireAdmin>} />
         <Route path="/posiciones" element={<RequireAdmin><PosicionesPage /></RequireAdmin>} />
         <Route path="/categorias" element={<RequireAdmin><CategoriaList /></RequireAdmin>} />
         <Route path="/categorias/crear" element={<RequireAdmin><CategoriaCreate /></RequireAdmin>} />

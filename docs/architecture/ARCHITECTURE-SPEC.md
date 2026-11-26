@@ -33,7 +33,9 @@ Controladores y DTOs son la frontera HTTP; los servicios son propietarios de las
 
 ## Módulos backend actuales
 
-Registrados en `backend/src/app.module.ts`: `auth`, `usuarios`, `categorias`, `equipos`, `jugadores`, `jugador-equipo`, `posiciones`, `temporadas`, `lesiones` y `mediciones-antropometricas`.
+Registrados en `backend/src/app.module.ts`: `auth`, `usuarios`, `categorias`, `equipos`, `jugadores`, `jugador-equipo`, `posiciones`, `temporadas`, `lesiones`, `mediciones-antropometricas` y `rendimiento`.
+
+`rendimiento` comparte el flujo administrativo de importacion CSV, pero conserva tablas independientes para Wellness y Esfuerzo. La confirmacion revalida el archivo y las pertenencias historicas y realiza una escritura transaccional con claves unicas de deduplicacion. No requiere un motor generico de formularios ni una entidad de sesiones de entrenamiento. El historial referencia directamente al equipo original y restringe borrados de las entidades vinculadas.
 
 `posicion` dispone de catálogo API, relación opcional como preferencia del jugador y relación opcional con cada pertenencia jugador-equipo. La UI permite mantener el catálogo desde Administración, editar la preferencia en el jugador y asignar la posición principal desde la plantilla. Lesiones dispone de consulta, alta y cambio de fase; no asumir operaciones de CRUD no implementadas.
 

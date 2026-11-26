@@ -27,6 +27,8 @@ model usuario {
   activo                   Boolean                   @default(true)
   rol                      rol                       @relation(fields: [id_rol], references: [id_rol])
   mediciones_antropometricas medicion_antropometrica[]
+  wellness_importados        wellness_registro[]
+  esfuerzos_importados       esfuerzo_registro[]
 }
 
 model equipo {
@@ -44,6 +46,8 @@ model equipo {
 
   @@index([id_categoria], map: "idx_equipo_categoria")
   @@index([id_temporada], map: "idx_equipo_temporada")
+  wellness_registros wellness_registro[]
+  esfuerzo_registros esfuerzo_registro[]
 }
 
 model categoria {
@@ -67,6 +71,8 @@ model jugador {
   medicion_antropometrica medicion_antropometrica[]
 
   @@index([nombre, apellidos], map: "idx_jugador_nombre")
+  wellness_registros wellness_registro[]
+  esfuerzo_registros esfuerzo_registro[]
 }
 
 model jugador_equipo {
@@ -172,4 +178,53 @@ model temporada {
   equipo       equipo[]
 
   @@index([estado], map: "idx_temporada_estado")
+}
+
+model wellness_registro {
+  id                    Int      @id @default(autoincrement())
+  id_jugador            Int
+  id_equipo             Int
+  fecha_respuesta       DateTime @db.Timestamptz(3)
+  fecha_registro        DateTime @db.Date
+  zona_horaria          String   @db.VarChar(100)
+  version_cuestionario  Int      @default(1)
+  origen                String   @db.VarChar(30)
+  clave_origen          String   @unique @db.VarChar(64)
+  registrado_por        Int
+  created_at            DateTime @default(now()) @db.Timestamptz(3)
+  calidad_sueno         Int
+  estres                Int
+  fatiga                Int
+  dolor_muscular        Int
+  estado_animo          Int
+  tiene_sintomas        Boolean
+  detalle_sintomas      String?  @db.VarChar(2000)
+  jugador               jugador  @relation(fields: [id_jugador], references: [id_jugador], onDelete: Restrict)
+  equipo                equipo   @relation(fields: [id_equipo], references: [id_equipo], onDelete: Restrict)
+  importador            usuario  @relation(fields: [registrado_por], references: [id_usuario], onDelete: Restrict)
+
+  @@index([id_jugador, fecha_registro])
+  @@index([id_equipo, fecha_registro])
+}
+
+model esfuerzo_registro {
+  id                    Int      @id @default(autoincrement())
+  id_jugador            Int
+  id_equipo             Int
+  fecha_respuesta       DateTime @db.Timestamptz(3)
+  fecha_registro        DateTime @db.Date
+  zona_horaria          String   @db.VarChar(100)
+  version_cuestionario  Int      @default(1)
+  origen                String   @db.VarChar(30)
+  clave_origen          String   @unique @db.VarChar(64)
+  registrado_por        Int
+  created_at            DateTime @default(now()) @db.Timestamptz(3)
+  rpe_fisico            Decimal  @db.Decimal(8, 3)
+  rpe_tecnico_tactico    Decimal  @db.Decimal(8, 3)
+  jugador               jugador  @relation(fields: [id_jugador], references: [id_jugador], onDelete: Restrict)
+  equipo                equipo   @relation(fields: [id_equipo], references: [id_equipo], onDelete: Restrict)
+  importador            usuario  @relation(fields: [registrado_por], references: [id_usuario], onDelete: Restrict)
+
+  @@index([id_jugador, fecha_registro])
+  @@index([id_equipo, fecha_registro])
 }

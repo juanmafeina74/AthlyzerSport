@@ -28,6 +28,41 @@ Estado actual:
 - Frontend con rutas privadas: si no hay usuario logado con token, redirige a `/login`.
 - UI unificada alrededor de componentes `Card`, `Button`, `LinkButton`, `FormInput`, `FormSelect` y `FormTextarea`.
 
+## Cuestionarios De Rendimiento
+
+Disponible para administradores desde **Rendimiento**, con pestanas Wellness y Esfuerzo:
+
+- `/rendimiento/wellness`: sueno, estres, fatiga, dolor muscular, animo y sintomas.
+- `/rendimiento/esfuerzo`: RPE fisico y RPE tecnico-tactico, conservados por separado.
+
+Exportar la pestana de respuestas de Google Sheets como CSV separado por comas y seleccionar el formulario correspondiente. Elegir expresamente la zona horaria de la hoja (por ejemplo, `Europe/Madrid`), previsualizar, revisar jugador/equipo/dia evaluado y seleccionar las filas antes de confirmar. Los nombres repetidos requieren correspondencia manual; se muestran los identificadores internos para distinguirlos. La importacion no crea jugadores, equipos ni pertenencias.
+
+Limites iniciales: UTF-8, 50.000 bytes y entre 1 y 200 respuestas por archivo. Para archivos mayores, dividir las respuestas manteniendo la cabecera. Se admiten BOM, CRLF, comillas y saltos de linea dentro de campos entrecomillados. Los encabezados de los dos formularios suministrados se comparan sin distinguir mayusculas ni tildes; faltas de columnas, encabezados duplicados y CSV mal formado se rechazan.
+
+### Datos Y Reglas
+
+- Tablas `wellness_registro` y `esfuerzo_registro`, relacionadas con jugador, equipo e importador. El usuario importador se obtiene del JWT, nunca del CSV ni de un identificador enviado por el cliente.
+- `fecha_respuesta` conserva el instante de envio en UTC y `zona_horaria` conserva su interpretacion original. `fecha_registro` es el dia evaluado: se propone el dia del envio, pero debe revisarse y puede cambiarse antes de importar.
+- El servidor vuelve a leer y validar el CSV al confirmar, y comprueba la pertenencia jugador-equipo en el dia evaluado, incluyendo pertenencias finalizadas. No basta con la plantilla activa actual. Una fila erronea seleccionada invalida el lote completo; las no seleccionadas no se guardan.
+- Las valoraciones wellness son enteros no negativos; los RPE admiten hasta tres decimales, con punto o coma decimal entrecomillada en CSV. Solo se aplican limites tecnicos del almacenamiento: no se asume una escala clinica/deportiva ni se calculan puntuaciones, alertas o carga sin confirmar escalas, significado y duracion del entrenamiento.
+- Los sintomas aceptan Si/No. Si se responde Si se requiere detalle; con No, el detalle debe estar vacio. El texto se limita a 2.000 caracteres. No se generan lesiones ni diagnosticos automaticamente.
+- Una huella SHA-256 del tipo, identidad textual normalizada, envio y valores evita reimportaciones identicas, incluso concurrentes. No incluye el jugador/equipo asignado manualmente ni el dia evaluado, por lo que repetir la misma respuesta no permite reasignarla ni sobrescribirla.
+- Sin un identificador de respuesta de Google no se pueden reconocer inequívocamente las respuestas editadas: un cambio en el contenido puede considerarse una nueva respuesta y requiere revision. Dos personas con igual nombre/equipo y contenido/instante identicos tampoco pueden distinguirse desde estos CSV. Se recomienda incorporar codigo de jugador e identificador estable de respuesta para una futura sincronizacion.
+- Se permiten varias respuestas de un jugador en un mismo dia. No hay una entidad de sesiones de entrenamiento ni enlace entre ambos cuestionarios.
+- Cambiar la plantilla no reasigna registros anteriores. Las claves foraneas restringen el borrado fisico de jugadores, equipos y usuarios con registros vinculados para proteger el historial.
+- Consulta, catalogo, previsualizacion e importacion son exclusivamente `admin`, tanto en backend como en frontend. La ampliacion a otros roles, la retencion de datos y los permisos de sintomas requieren una decision explicita.
+
+### API Y Verificacion
+
+- `GET /api/rendimiento/catalogo`: jugadores, equipos y periodos de pertenencia para resolver correspondencias.
+- `GET /api/rendimiento?tipo=WELLNESS|ESFUERZO`: historial paginado (50 filas), con filtros opcionales `id_jugador`, `id_equipo`, `fecha` y `pagina` (desde 0).
+- `POST /api/rendimiento/previsualizar`: `{ tipo, csv, zona_horaria }`.
+- `POST /api/rendimiento/importar`: el mismo contenido mas `filas: [{ numero_fila, id_jugador, id_equipo, fecha_registro }]`; devuelve `{ importados, duplicados }`. `numero_fila` cuenta registros CSV, empezando en 2 tras la cabecera, no las lineas fisicas de campos multilinea.
+
+La migracion `20261020140000_rendimiento_cuestionarios` se aplica con `npm --prefix ./backend run prisma:migrate` y el cliente se regenera con Prisma Generate. No se conserva el CSV completo ni se registran sus datos en logs.
+
+Pruebas unitarias: `npm --prefix ./backend test -- src/rendimiento`. La suite HTTP existente cubre tambien permisos y DTOs de rendimiento. Desde `backend/`, activar `TEST_RENDIMIENTO_DB=1` y ejecutar `npm run test:e2e -- rendimiento-migration.e2e-spec.ts` para validar PostgreSQL en un esquema temporal que se elimina al terminar. Con Vite en `http://localhost:5173`, activar ademas `TEST_RENDIMIENTO_BROWSER=1` y tener Chromium instalado (`npx playwright install chromium`) para probar ambos CSV en escritorio y movil con API y PostgreSQL reales; las capturas se guardan en el directorio temporal del sistema. Estas pruebas usan exclusivamente datos ficticios.
+
 ## Arquitectura General
 
 El repositorio esta dividido en tres zonas principales:
@@ -84,12 +119,13 @@ npm start
 El script raiz `npm start` hace lo siguiente:
 
 1. Ejecuta `npm run cleanup` para revisar procesos escuchando en los puertos usados por la app.
-2. Ejecuta `npm run prisma:reset` para borrar el cliente Prisma generado localmente y regenerarlo.
-3. Levanta el backend con `npm --prefix ./backend run start:dev`.
-4. Espera a que el backend responda en `http://localhost:3000/api`.
-5. Levanta el frontend con `npm --prefix ./frontend run dev`.
+2. Ejecuta `npm run prisma:migrate` para aplicar las migraciones pendientes.
+3. Ejecuta `npm run prisma:reset` para regenerar el cliente Prisma sin eliminar la carpeta `.prisma`.
+4. Levanta el backend con `npm --prefix ./backend run start:dev`.
+5. Espera a que el backend responda en `http://localhost:3000/api`.
+6. Levanta el frontend con `npm --prefix ./frontend run dev`.
 
-`npm run prisma:reset` invoca el CLI JavaScript local de Prisma mediante Node, evitando problemas de `npx` y de rutas Windows con espacios. No debe ejecutarse otra instancia mientras los puertos 3000 o 5173 esten ocupados; `npm run cleanup` intenta liberar ambos puertos.
+`npm run prisma:reset` invoca el CLI JavaScript local de Prisma mediante Node, evitando problemas de `npx` y de rutas Windows con espacios. No borra `node_modules/.prisma`: ese borrado innecesario puede provocar `EPERM` en Windows con archivos abiertos. No debe ejecutarse otra instancia mientras los puertos 3000 o 5173 esten ocupados; `npm run cleanup` intenta liberar ambos puertos.
 
 Scripts raiz disponibles:
 
