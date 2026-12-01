@@ -60,7 +60,7 @@ migrationSuite('Protocolos antropometricos: migracion PostgreSQL aislada', () =>
       "id_jugador", "id_evaluador", "fecha", "peso_kg", "talla_cm",
       "pliegue_tricipital", "pliegue_subescapular", "pliegue_supraespinal",
       "pliegue_abdominal", "pliegue_muslo", "pliegue_pantorrilla",
-      "sumatoria_6_pliegues", "porcentaje_grasa", "porcentaje_musculo",
+      "sumatoria_6_pliegues", "porcentaje_grasa", "masa_magra_kg",
       "somatotipo_endomorfia", "somatotipo_mesomorfia", "somatotipo_ectomorfia", "updated_at")
       VALUES (1, 1, '2026-09-22', 74.5, 178, 8, 10, 7, 12, 11, 7, 777, 12.34, 37.7, 2.1, 4.2, 1.8, '2026-09-22')`;
     [previousMeasurement] = await client.$queryRaw<Record<string, unknown>[]>`SELECT * FROM "medicion_antropometrica"`;
@@ -109,7 +109,7 @@ migrationSuite('Protocolos antropometricos: migracion PostgreSQL aislada', () =>
     expect(basic).toMatchObject({ protocolo: 'BASICA', id_equipo: basicTeam.id_equipo,
       pliegue_tricipital: null, pliegue_subescapular: null, pliegue_supraespinal: null,
       pliegue_abdominal: null, pliegue_muslo: null, pliegue_pantorrilla: null,
-      porcentaje_grasa: null, porcentaje_musculo: null, somatotipo_endomorfia: null,
+      porcentaje_grasa: null, masa_magra_kg: null, somatotipo_endomorfia: null,
     });
     const before = await mediciones.findByPlayer(1);
     await equipos.update(1, { protocolo_antropometrico: ProtocoloAntropometrico.BASICA });

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, Upload } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Upload, AlertCircle } from 'lucide-react';
 import Button from '../ui/button';
+import SearchableSelect from '../ui/SearchableSelect';
 import { rendimientoService, type CatalogoRendimiento, type FilaRendimiento, type FuenteRendimiento,
   type PrevisualizacionRendimiento, type RegistroRendimiento, type SeleccionRendimiento, type TipoCuestionario } from '../services/rendimiento.service';
 
@@ -91,6 +92,22 @@ export default function RendimientoPage({ tipo }: { tipo: TipoCuestionario }) {
     }));
   }
 
+  function obtenerMensajeValidacion(fila: FilaRendimiento, eleccion: Eleccion): { mensaje: string; tipo: 'error' | 'warning' | 'success' } {
+    if (fila.errores.length) {
+      return { mensaje: fila.errores.join(' | '), tipo: 'error' };
+    }
+    if (fila.duplicada) {
+      return { mensaje: 'Duplicada (omitida)', tipo: 'warning' };
+    }
+    if (!eleccion.id_jugador || !eleccion.id_equipo) {
+      return { mensaje: 'Falta jugador o equipo', tipo: 'warning' };
+    }
+    if (!pertenece(preview ?? catalogo, eleccion)) {
+      return { mensaje: 'Sin pertenencia en esta fecha', tipo: 'error' };
+    }
+    return { mensaje: 'Listo para importar', tipo: 'success' };
+  }
+
   const seleccionadas = elecciones.filter((eleccion, index) => eleccion.incluir && preview && valida(preview.filas[index], eleccion));
   const validas = elecciones.filter((eleccion, index) => preview && valida(preview.filas[index], eleccion));
 
@@ -157,24 +174,46 @@ export default function RendimientoPage({ tipo }: { tipo: TipoCuestionario }) {
                 const eleccion = elecciones[index];
                 if (!eleccion) return null;
                 const apta = valida(fila, eleccion);
-                return <tr key={fila.numero_fila} className="align-top">
+                const validacion = obtenerMensajeValidacion(fila, eleccion);
+                const colorEstado = validacion.tipo === 'success' ? 'text-emerald-800' : validacion.tipo === 'warning' ? 'text-amber-800' : 'text-red-800';
+                const bgEstado = validacion.tipo === 'success' ? 'bg-emerald-50' : validacion.tipo === 'warning' ? 'bg-amber-50' : 'bg-red-50';
+                return <tr key={fila.numero_fila} className={`align-top ${bgEstado}`}>
                   <td className="p-2"><input type="checkbox" aria-label={`Importar fila ${fila.numero_fila}`} checked={eleccion.incluir && apta} disabled={busy || !apta}
                     onChange={event => actualizar(index, { incluir: event.target.checked })} /><span className="ml-2 text-gray-500">{fila.numero_fila}</span></td>
                   <td className="min-w-56 p-2"><p className="mb-1 break-words text-xs text-gray-600">{fila.nombre}</p>
-                    <select aria-label={`Jugador fila ${fila.numero_fila}`} className={control} value={eleccion.id_jugador || ''} disabled={busy}
-                      onChange={event => actualizar(index, { id_jugador: Number(event.target.value) })}>
-                      <option value="">Seleccionar jugador</option>{catalogo.jugadores.map(jugador => <option key={jugador.id_jugador} value={jugador.id_jugador}>{jugador.nombre} {jugador.apellidos} (#{jugador.id_jugador})</option>)}
-                    </select></td>
+                    <SearchableSelect
+                      aria_label={`Jugador fila ${fila.numero_fila}`}
+                      options={catalogo.jugadores.map(j => ({
+                        value: j.id_jugador,
+                        label: `${j.nombre} ${j.apellidos}`,
+                        hint: `#${j.id_jugador}`
+                      }))}
+                      value={eleccion.id_jugador || ''}
+                      onChange={v => actualizar(index, { id_jugador: v ? Number(v) : 0 })}
+                      placeholder="Buscar jugador..."
+                      disabled={busy}
+                    /></td>
                   <td className="min-w-48 p-2"><p className="mb-1 break-words text-xs text-gray-600">{fila.equipo}</p>
-                    <select aria-label={`Equipo fila ${fila.numero_fila}`} className={control} value={eleccion.id_equipo || ''} disabled={busy}
-                      onChange={event => actualizar(index, { id_equipo: Number(event.target.value) })}>
-                      <option value="">Seleccionar equipo</option>{catalogo.equipos.map(equipo => <option key={equipo.id_equipo} value={equipo.id_equipo}>{equipo.nombre} · {equipo.temporada.nombre} (#{equipo.id_equipo})</option>)}
-                    </select></td>
+                    <SearchableSelect
+                      aria_label={`Equipo fila ${fila.numero_fila}`}
+                      options={catalogo.equipos.map(e => ({
+                        value: e.id_equipo,
+                        label: `${e.nombre}`,
+                        hint: e.temporada.nombre
+                      }))}
+                      value={eleccion.id_equipo || ''}
+                      onChange={v => actualizar(index, { id_equipo: v ? Number(v) : 0 })}
+                      placeholder="Buscar equipo..."
+                      disabled={busy}
+                    /></td>
                   <td className="p-2"><input type="date" className={`${control} min-w-36`} aria-label={`Dia evaluado fila ${fila.numero_fila}`} value={eleccion.fecha_registro} disabled={busy}
                     onChange={event => actualizar(index, { fecha_registro: event.target.value })} /></td>
                   {columnas.map(([campo]) => <td key={campo} className="p-2 tabular-nums">{String(fila.valores?.[campo] ?? '-')}</td>)}
                   {tipo === 'WELLNESS' && <td className="min-w-36 max-w-64 break-words p-2">{fila.valores ? fila.valores.tiene_sintomas ? `Si: ${fila.valores.detalle_sintomas}` : 'No' : '-'}</td>}
-                  <td className={`min-w-48 p-2 text-xs ${apta ? 'text-emerald-800' : 'text-red-800'}`}>{fila.errores.join(' ') || (fila.duplicada ? 'Duplicada' : apta ? 'Lista para importar' : !eleccion.id_jugador || !eleccion.id_equipo ? 'Correspondencia pendiente' : 'Sin pertenencia en esta fecha')}</td>
+                  <td className={`min-w-48 p-2 text-xs flex items-start gap-1 ${colorEstado}`}>
+                    {validacion.tipo !== 'success' && <AlertCircle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />}
+                    <div>{validacion.mensaje}</div>
+                  </td>
                 </tr>;
               })}</tbody>
             </table>
@@ -187,13 +226,35 @@ export default function RendimientoPage({ tipo }: { tipo: TipoCuestionario }) {
         <h2 id="historial-heading" className="text-lg font-semibold">Historial</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1"><label htmlFor="filtro-equipo" className="block text-sm font-medium">Equipo</label>
-            <select id="filtro-equipo" className={control} value={filtros.equipo} onChange={event => setFiltros(current => ({ ...current, equipo: event.target.value, pagina: 0 }))}>
-              <option value="">Todos los equipos</option>{catalogo.equipos.map(equipo => <option key={equipo.id_equipo} value={equipo.id_equipo}>{equipo.nombre} · {equipo.temporada.nombre}</option>)}
-            </select></div>
+            <SearchableSelect 
+              aria_label="Filtrar por equipo"
+              options={[
+                { value: '', label: 'Todos los equipos' },
+                ...catalogo.equipos.map(e => ({
+                  value: e.id_equipo,
+                  label: `${e.nombre}`,
+                  hint: e.temporada.nombre
+                }))
+              ]}
+              value={filtros.equipo}
+              onChange={v => setFiltros(current => ({ ...current, equipo: String(v), pagina: 0 }))}
+              placeholder="Buscar equipo..."
+            /></div>
           <div className="space-y-1"><label htmlFor="filtro-jugador" className="block text-sm font-medium">Jugador</label>
-            <select id="filtro-jugador" className={control} value={filtros.jugador} onChange={event => setFiltros(current => ({ ...current, jugador: event.target.value, pagina: 0 }))}>
-              <option value="">Todos los jugadores</option>{catalogo.jugadores.map(jugador => <option key={jugador.id_jugador} value={jugador.id_jugador}>{jugador.nombre} {jugador.apellidos} (#{jugador.id_jugador})</option>)}
-            </select></div>
+            <SearchableSelect
+              aria_label="Filtrar por jugador"
+              options={[
+                { value: '', label: 'Todos los jugadores' },
+                ...catalogo.jugadores.map(j => ({
+                  value: j.id_jugador,
+                  label: `${j.nombre} ${j.apellidos}`,
+                  hint: `#${j.id_jugador}`
+                }))
+              ]}
+              value={filtros.jugador}
+              onChange={v => setFiltros(current => ({ ...current, jugador: String(v), pagina: 0 }))}
+              placeholder="Buscar jugador..."
+            /></div>
           <div className="space-y-1"><label htmlFor="filtro-fecha" className="block text-sm font-medium">Dia evaluado</label>
             <input id="filtro-fecha" type="date" className={control} value={filtros.fecha} onChange={event => setFiltros(current => ({ ...current, fecha: event.target.value, pagina: 0 }))} /></div>
         </div>

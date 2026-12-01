@@ -20,8 +20,8 @@ export class RendimientoService {
   }
 
   async previsualizar(data: PrevisualizarRendimientoDto) {
-    const filas = leerCuestionario(data.csv, data.tipo, data.zona_horaria);
     const catalogo = await this.catalogo();
+    const filas = leerCuestionario(data.csv, data.tipo, data.zona_horaria, catalogo);
     const claves = filas.flatMap(fila => fila.clave_origen ? [fila.clave_origen] : []);
     const where = { clave_origen: { in: claves } };
     const existentes = data.tipo === 'WELLNESS'
@@ -33,8 +33,8 @@ export class RendimientoService {
       filas: filas.map(fila => {
         const equipos = catalogo.equipos.filter(equipo => normalizar(equipo.nombre) === normalizar(fila.equipo));
         const jugadores = catalogo.jugadores.filter(jugador => normalizar(`${jugador.nombre} ${jugador.apellidos}`) === normalizar(fila.nombre));
-        const idEquipo = equipos.length === 1 ? equipos[0].id_equipo : null;
-        const idJugador = jugadores.length === 1 ? jugadores[0].id_jugador : null;
+        const idEquipo = fila.id_equipo ?? (equipos.length === 1 ? equipos[0].id_equipo : null);
+        const idJugador = fila.id_jugador ?? (jugadores.length === 1 ? jugadores[0].id_jugador : null);
         const pertenenciaValida = Boolean(idEquipo && idJugador && fila.fecha_registro && this.pertenece(
           catalogo.pertenencias, idJugador, idEquipo, fechaEvaluada(fila.fecha_registro),
         ));
