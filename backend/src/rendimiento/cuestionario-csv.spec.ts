@@ -45,4 +45,50 @@ describe('CSV de rendimiento', () => {
     expect(() => leerCuestionario(`${cabeceraWellness}\n${respuesta}`, 'ESFUERZO', 'Europe/Madrid')).toThrow();
     expect(() => leerCuestionario(`${cabeceraWellness}\n${respuesta}`, 'WELLNESS', 'Zona/Inexistente')).toThrow();
   });
+
+  describe('Auto-mapeo inteligente', () => {
+    const catalogo = {
+      jugadores: [
+        { id_jugador: 1, nombre: 'Ana', apellidos: 'Garcia' },
+        { id_jugador: 2, nombre: 'Juan', apellidos: 'López' }
+      ],
+      equipos: [
+        { id_equipo: 101, nombre: 'Equipo A' },
+        { id_equipo: 102, nombre: 'Equipo B' }
+      ]
+    };
+
+    it('auto-mapea jugador único', () => {
+      const csv = `${cabeceraWellness}\n20/10/2026 12:19:09,Ana Garcia,Equipo A,1,1,4,3,6,No,`;
+      const [fila] = leerCuestionario(csv, 'WELLNESS', 'Europe/Madrid', catalogo);
+      expect(fila.id_jugador).toBe(1);
+      expect(fila.errores).toEqual([]);
+    });
+
+    it('no auto-mapea si hay múltiples coincidencias de jugador', () => {
+      const catalogoAmbiguo = {
+        ...catalogo,
+        jugadores: [
+          { id_jugador: 1, nombre: 'Ana', apellidos: 'Garcia' },
+          { id_jugador: 3, nombre: 'Ana', apellidos: 'Garcia' }
+        ]
+      };
+      const csv = `${cabeceraWellness}\n20/10/2026 12:19:09,Ana Garcia,Equipo A,1,1,4,3,6,No,`;
+      const [fila] = leerCuestionario(csv, 'WELLNESS', 'Europe/Madrid', catalogoAmbiguo);
+      expect(fila.id_jugador).toBeUndefined();
+    });
+
+    it('no auto-mapea si no hay coincidencias', () => {
+      const csv = `${cabeceraWellness}\n20/10/2026 12:19:09,Carlos Unknown,Equipo A,1,1,4,3,6,No,`;
+      const [fila] = leerCuestionario(csv, 'WELLNESS', 'Europe/Madrid', catalogo);
+      expect(fila.id_jugador).toBeUndefined();
+    });
+
+    it('auto-mapea equipo único', () => {
+      const csv = `${cabeceraWellness}\n20/10/2026 12:19:09,Ana Garcia,Equipo A,1,1,4,3,6,No,`;
+      const [fila] = leerCuestionario(csv, 'WELLNESS', 'Europe/Madrid', catalogo);
+      expect(fila.id_equipo).toBe(101);
+      expect(fila.errores).toEqual([]);
+    });
+  });
 });

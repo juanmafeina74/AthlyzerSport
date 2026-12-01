@@ -9,10 +9,15 @@ export type ValoresWellness = {
   estado_animo: number; tiene_sintomas: boolean; detalle_sintomas: string | null;
 };
 export type ValoresEsfuerzo = { rpe_fisico: number; rpe_tecnico_tactico: number };
+export type CatalogoParaMapeo = {
+  jugadores: { id_jugador: number; nombre: string; apellidos: string }[];
+  equipos: { id_equipo: number; nombre: string }[];
+};
 export type FilaCsv = {
   numero_fila: number; nombre: string; equipo: string; fecha_respuesta: string | null;
   fecha_registro: string | null; clave_origen: string | null;
   valores: ValoresWellness | ValoresEsfuerzo | null; errores: string[];
+  id_jugador?: number; id_equipo?: number;
 };
 
 const comunes = ['Marca de temps', 'NOMBRE Y APELLIDO', 'Equipo'];
@@ -34,7 +39,7 @@ export function fechaEvaluada(value: string) {
   return fecha.toJSDate();
 }
 
-export function leerCuestionario(csv: string, tipo: TipoCuestionario, zona: string): FilaCsv[] {
+export function leerCuestionario(csv: string, tipo: TipoCuestionario, zona: string, catalogo?: CatalogoParaMapeo): FilaCsv[] {
   if (!IANAZone.isValidZone(zona)) throw new BadRequestException('Selecciona una zona horaria IANA valida.');
   if (Buffer.byteLength(csv, 'utf8') > 50000) throw new BadRequestException('El CSV supera los 50 KB. Divide el archivo.');
   let records: string[][];
@@ -91,6 +96,25 @@ export function leerCuestionario(csv: string, tipo: TipoCuestionario, zona: stri
       fila.clave_origen = createHash('sha256').update(JSON.stringify([
         tipo, normalizar(fila.nombre), normalizar(fila.equipo), fila.fecha_respuesta, fila.valores,
       ])).digest('hex');
+      
+      // Auto-mapeo inteligente: si hay catalogo
+      if (catalogo) {
+        // Auto-mapear jugador si hay coincidencia única
+        const jugadoresCoincidencia = catalogo.jugadores.filter(j =>
+          normalizar(`${j.nombre} ${j.apellidos}`) === normalizar(fila.nombre)
+        );
+        if (jugadoresCoincidencia.length === 1) {
+          fila.id_jugador = jugadoresCoincidencia[0].id_jugador;
+        }
+        
+        // Auto-mapear equipo si hay coincidencia única
+        const equiposCoincidencia = catalogo.equipos.filter(e =>
+          normalizar(e.nombre) === normalizar(fila.equipo)
+        );
+        if (equiposCoincidencia.length === 1) {
+          fila.id_equipo = equiposCoincidencia[0].id_equipo;
+        }
+      }
     } catch (error) {
       fila.errores.push(error instanceof Error ? error.message : 'Respuesta invalida.');
     }
