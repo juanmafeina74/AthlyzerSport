@@ -113,7 +113,7 @@ export class MedicionesAntropometricasService {
       }
       return {
         sumatoria_6_pliegues: null, sumatoria_8_pliegues: null,
-        porcentaje_grasa: null, porcentaje_musculo: null,
+        porcentaje_grasa: null, masa_magra_kg: null,
         somatotipo_endomorfia: null, somatotipo_mesomorfia: null,
         somatotipo_ectomorfia: null, somatocarta_x: null, somatocarta_y: null,
       };

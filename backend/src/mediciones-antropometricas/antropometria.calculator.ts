@@ -19,6 +19,7 @@ export type AnthropometricResults = {
   sumatoria_6_pliegues: number;
   sumatoria_8_pliegues?: number;
   porcentaje_grasa: number;
+  masa_magra_kg: number;
   somatotipo_endomorfia: number;
   somatotipo_mesomorfia?: number;
   somatotipo_ectomorfia: number;
@@ -62,6 +63,7 @@ export function calculateAnthropometricResults(
   const results: AnthropometricResults = {
     sumatoria_6_pliegues: round(sumatoria6),
     porcentaje_grasa: round(faulknerSum * 0.153 + 5.783),
+    masa_magra_kg: round(input.peso_kg * (1 - (faulknerSum * 0.153 + 5.783) / 100)),
     somatotipo_endomorfia: round(Math.max(0.1, endomorphy)),
     somatotipo_ectomorfia: round(Math.max(0.1, ectomorphy)),
   };

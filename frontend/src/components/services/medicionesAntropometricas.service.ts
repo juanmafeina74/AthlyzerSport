@@ -56,7 +56,7 @@ export type MedicionAntropometrica = Nullable<IsakMeasurements> & {
   sumatoria_6_pliegues: number | null;
   sumatoria_8_pliegues: number | null;
   porcentaje_grasa: number | null;
-  porcentaje_musculo: number | null;
+  masa_magra_kg: number | null;
   somatotipo_endomorfia: number | null;
   somatotipo_mesomorfia: number | null;
   somatotipo_ectomorfia: number | null;

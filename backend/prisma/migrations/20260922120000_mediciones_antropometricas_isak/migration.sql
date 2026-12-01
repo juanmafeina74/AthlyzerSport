@@ -11,7 +11,7 @@ ALTER TABLE "medicion_antropometrica" RENAME COLUMN "fecha_medicion" TO "fecha";
 ALTER TABLE "medicion_antropometrica" RENAME COLUMN "peso" TO "peso_kg";
 ALTER TABLE "medicion_antropometrica" RENAME COLUMN "altura" TO "talla_cm";
 ALTER TABLE "medicion_antropometrica" RENAME COLUMN "grasa_corporal" TO "porcentaje_grasa";
-ALTER TABLE "medicion_antropometrica" RENAME COLUMN "masa_muscular" TO "porcentaje_musculo";
+ALTER TABLE "medicion_antropometrica" RENAME COLUMN "masa_muscular" TO "masa_magra_kg";
 
 ALTER TABLE "medicion_antropometrica"
     ALTER COLUMN "fecha" TYPE TIMESTAMP(3) USING "fecha"::TIMESTAMP(3),
@@ -21,7 +21,7 @@ ALTER TABLE "medicion_antropometrica"
     ALTER COLUMN "talla_cm" TYPE DOUBLE PRECISION USING "talla_cm"::DOUBLE PRECISION,
     ALTER COLUMN "talla_cm" SET NOT NULL,
     ALTER COLUMN "porcentaje_grasa" TYPE DOUBLE PRECISION USING "porcentaje_grasa"::DOUBLE PRECISION,
-    ALTER COLUMN "porcentaje_musculo" TYPE DOUBLE PRECISION USING "porcentaje_musculo"::DOUBLE PRECISION,
+    ALTER COLUMN "masa_magra_kg" TYPE DOUBLE PRECISION USING "masa_magra_kg"::DOUBLE PRECISION,
     ADD COLUMN "id_evaluador" INTEGER NOT NULL,
     ADD COLUMN "talla_sentado_cm" DOUBLE PRECISION,
     ADD COLUMN "pliegue_tricipital" DOUBLE PRECISION NOT NULL,

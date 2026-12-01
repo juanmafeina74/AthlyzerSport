@@ -141,7 +141,7 @@ model medicion_antropometrica {
   sumatoria_6_pliegues           Float?
   sumatoria_8_pliegues           Float?
   porcentaje_grasa               Float?
-  porcentaje_musculo             Float?
+  masa_magra_kg                  Float?
   somatotipo_endomorfia          Float?
   somatotipo_mesomorfia          Float?
   somatotipo_ectomorfia          Float?

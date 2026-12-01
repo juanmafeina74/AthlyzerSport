@@ -78,7 +78,7 @@ describe('MedicionesAntropometricasService', () => {
       data: expect.objectContaining({
         id_equipo: null, protocolo: 'BASICA', id_evaluador: 9,
         perimetro_cintura: 80, observaciones: 'Control',
-        porcentaje_grasa: null, porcentaje_musculo: null,
+        porcentaje_grasa: null, masa_magra_kg: null,
         sumatoria_6_pliegues: null, sumatoria_8_pliegues: null,
         somatotipo_endomorfia: null, somatotipo_mesomorfia: null,
         somatotipo_ectomorfia: null, somatocarta_x: null, somatocarta_y: null,
