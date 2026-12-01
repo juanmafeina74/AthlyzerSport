@@ -221,6 +221,7 @@ backend/src/
 	equipos/                        # CRUD equipos + DTOs (create/update)
 	jugadores/                      # CRUD jugadores + DTOs (create/update)
 	jugador-equipo/                 # Gestion de plantilla: asignar/quitar jugadores de un equipo
+	lesiones/                       # Registro y readaptacion de lesiones
 	temporadas/                     # CRUD temporadas
 	usuarios/                       # CRUD usuarios y consulta de roles
 ```
@@ -569,11 +570,12 @@ Tokens principales:
 - `brand.dark`: sidebar oscuro.
 - `brand.light`: fondo general.
 - `brand.primary`: azul principal.
-- `brand.secondary`: negro/gris muy oscuro.
-- `brand.accent`: azul claro.
+- `brand.secondary`: azul secundario `#1e40af`.
+- `brand.accent`: azul informativo `#3b82f6`.
 - `panel.bg`: fondo de cards.
 - `panel.border`: borde de paneles.
 - `alert.info`, `alert.warning`, `alert.danger`: fondos de aviso.
+- `status.active`, `status.clear`, `status.pending`, `status.info`: estados médicos y de interfaz.
 
 Componentes UI base:
 

@@ -39,6 +39,7 @@ AthLyzer Sports Train es una aplicación web para gestión deportiva con autenti
 - Formulario BASICA de peso, talla, cintura opcional y observaciones; el formulario ISAK conserva sus seis pliegues obligatorios, perímetros, diámetros, cálculos y somatocarta.
 - API antropométrica con auditoría del evaluador y cálculos derivados persistidos en servidor; BASICA no genera resultados ISAK.
 - Throttling global y límite específico para login.
+- Gestión de lesiones y readaptación con registro, mapa anatómico, tablero por fases, cambio de fase y alta médica.
 
 ### No implementado todavía
 
@@ -161,6 +162,7 @@ Rutas relevantes:
 /jugadores/editar/:id
 /jugadores/borrar/:id
 /mediciones-antropometricas/crear
+/lesiones
 /temporadas...
 ```
 
