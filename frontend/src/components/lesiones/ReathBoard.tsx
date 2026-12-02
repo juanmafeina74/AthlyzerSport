@@ -89,9 +89,7 @@ export default function ReathBoard() {
           <h1 className="text-2xl font-bold text-gray-900">Lesiones y readaptación</h1>
           <p className="mt-1 text-sm text-gray-600">{active.length} en seguimiento · {discharged.length} altas registradas</p>
         </div>
-        <button type="button" onClick={() => { setShowForm((open) => !open); setError(""); }}
-          className="rounded bg-brand-dark px-4 py-2 text-sm font-semibold text-white hover:bg-brand-secondary">
-        <Button type="button" onClick={() => { setShowForm((open) => !open); setError(""); }}>
+        <Button type="button" onClick={() => { setShowForm((open) => !open); setError(""); }} className="rounded bg-brand-dark px-4 py-2 text-sm font-semibold text-white hover:bg-brand-secondary">
           {showForm ? "Cerrar registro" : "+ Nueva lesión"}
         </Button>
       </header>
@@ -122,8 +120,7 @@ export default function ReathBoard() {
               <textarea rows={3} value={form.observaciones} onChange={(event) => setForm({ ...form, observaciones: event.target.value })}
                 className="mt-1 block w-full rounded border border-gray-300 p-2 focus:outline-teal-700" />
             </label>
-            <button type="submit" disabled={saving || !form.zona_corporal} className="self-end rounded bg-brand-primary px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
-            <Button unstyled type="submit" disabled={saving || !form.zona_corporal} className="self-end rounded bg-teal-700 px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
+            <Button unstyled type="submit" disabled={saving || !form.zona_corporal} className="self-end rounded bg-brand-primary px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
               {saving ? "Guardando..." : "Registrar lesión"}
             </Button>
           </div>
