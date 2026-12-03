@@ -7,9 +7,11 @@ import { AppModule } from './app.module.js';
 import { GlobalExceptionFilter } from './common/global-exception.filter.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { seedDefaultAuthData } from './auth/auth.seed.js';
+import { configureTrustedReverseProxy } from './common/trust-proxy.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  configureTrustedReverseProxy(app);
   const prisma = app.get(PrismaService);
 
   // Security: Apply Helmet middleware with CSP and other headers

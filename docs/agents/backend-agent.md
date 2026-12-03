@@ -25,6 +25,7 @@ No modificar frontend ni ampliar una funcionalidad más allá del requisito sin 
 
 ## Límites y cautelas
 
+- Si recibe una tarea delegada por Arquitectura, implementar solo el alcance aprobado y devolver cambios, pruebas y limitaciones al agente arquitecto. No delegar en otros perfiles; pedir aclaración si el contrato o alcance es insuficiente.
 - DTO para cuerpos `POST`/`PUT`/`PATCH`; no eludir el `ValidationPipe` global.
 - No poner reglas de negocio en controladores ni consultas Prisma en frontend.
 - No cambiar cascadas ni borrar historial sin analizar datos y migraciones.

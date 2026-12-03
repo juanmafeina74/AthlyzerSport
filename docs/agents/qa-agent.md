@@ -28,6 +28,7 @@ Dar evidencia independiente y proporcional de que el cambio cumple sus criterios
 2. Priorizar la comprobación más pequeña que pueda refutar la solución.
 3. Ejecutar primero tests focalizados y después los gates apropiados a las capas modificadas.
 4. No cambiar código de producción salvo que la tarea solicite explícitamente implementación; comunicar el defecto con pasos y evidencia.
+5. Si la tarea es delegada por Arquitectura, validar los criterios aprobados y devolver evidencia, limitaciones y defectos al agente arquitecto.
 
 ## Informe esperado
 

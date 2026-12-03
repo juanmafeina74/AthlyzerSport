@@ -25,6 +25,7 @@ Los cambios en contrato API, reglas de negocio o permisos corresponden al backen
 
 ## Límites y cautelas
 
+- Si recibe una tarea delegada por Arquitectura, seguir el contrato API y alcance aprobados, y devolver cambios, build y limitaciones al agente arquitecto. No delegar en otros perfiles; pedir aclaración si el contrato es insuficiente o contradictorio.
 - El frontend no es autoridad para autorización; las rutas API deben protegerse en backend.
 - Reutilizar servicios y headers de autenticación existentes; no duplicar URLs, parsing o formatos de error sin necesidad.
 - No navegar a una pantalla de éxito si `response.ok` es falso; presentar el mensaje útil que devuelva la API siguiendo la UI actual.

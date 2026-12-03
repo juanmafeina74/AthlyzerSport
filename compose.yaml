@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - api-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      target: production
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the db service}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:?Set JWT_EXPIRES_IN}
+    volumes:
+      - uploads-data:/app/uploads
+    networks:
+      web-api:
+        ipv4_address: 172.30.0.3
+      api-db: {}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    profiles: ["deploy"]
+    build:
+      context: ./backend
+      target: migrations
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the db service}
+    networks:
+      - api-db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  bootstrap-admin:
+    profiles: ["deploy"]
+    build:
+      context: ./backend
+      target: production
+    command: ["node", "dist/auth/bootstrap-admin.command.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the db service}
+      BOOTSTRAP_ADMIN_NAME:
+      BOOTSTRAP_ADMIN_EMAIL:
+      BOOTSTRAP_ADMIN_PASSWORD:
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - api-db
+    restart: "no"
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    networks:
+      web-api:
+        ipv4_address: 172.30.0.2
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  uploads-data:
+
+networks:
+  web-api:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/29
+  api-db:
+    internal: true
